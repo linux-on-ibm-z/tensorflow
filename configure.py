@@ -1135,8 +1135,13 @@ def set_system_libs_flag(environ_cp):
   """Set system libs flags."""
   syslibs = environ_cp.get('TF_SYSTEM_LIBS', '')
 
-  if is_s390x() and 'boringssl' not in syslibs:
-    syslibs = 'boringssl' + (', ' + syslibs if syslibs else '')
+  if is_s390x():
+    write_to_bazelrc(
+        'build --override_module=boringssl='
+        '%workspace%/third_party/systemlibs/boringssl_module'
+    )
+    if 'boringssl' not in syslibs:
+      syslibs = 'boringssl' + (', ' + syslibs if syslibs else '')
 
   if syslibs:
     if ',' in syslibs:
